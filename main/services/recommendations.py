@@ -107,5 +107,6 @@ def get_recommendations_for_media(source, external_id, media_type):
         elif source == "mangadex":
             return get_mangadex_recommendations(external_id)
     except Exception:
+        logger.exception("recommendations failed for %s:%s", source, external_id)
         return []
     return []

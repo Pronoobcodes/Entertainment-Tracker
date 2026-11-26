@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 from .forms import CustomRegistrationForm, ChangePasswordForm
 from main.models import UserMedia
 from main.services.recommendations import get_recommendations_for_media
+from main.services.normalize import normalize_item
 
 
 def register(request):
@@ -126,7 +127,7 @@ def profile(request):
 
 
     if not completed.exists():
-        return render(request, "users/profile.html", {
+        return render(request, "library.html", {
             "sections":       sections,
             "watching":       watching,
             "completed":      completed,
@@ -160,12 +161,13 @@ def profile(request):
                 continue
 
             seen_external_ids.add(ext_id)
+            rec = normalize_item(rec)
             rec["because_of"] = media.title
             recommendations.append(rec)
 
     recommendations.sort(key=lambda x: x.get("score") or 0, reverse=True)
 
-    return render(request, "users/profile.html", {
+    return render(request, "library.html", {
         "sections":        sections,
         "watching":        watching,
         "completed":       completed,

@@ -1,0 +1,11 @@
+{% if status == 'watching' or status == 'In progress' %}
+  <span class="rounded-full bg-sky-400/15 px-2.5 py-1 text-[10px] font-semibold text-sky-200">{% if status == 'watching' %}In progress{% else %}{{ status }}{% endif %}</span>
+{% elif status == 'completed' or status == 'Completed' %}
+  <span class="rounded-full bg-emerald-400/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">Completed</span>
+{% elif status == 'Dropped' %}
+  <span class="rounded-full bg-rose-400/15 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Dropped</span>
+{% elif status == 'On hold' %}
+  <span class="rounded-full bg-amber-400/15 px-2.5 py-1 text-[10px] font-semibold text-amber-200">On hold</span>
+{% else %}
+  <span class="rounded-full bg-slate-400/15 px-2.5 py-1 text-[10px] font-semibold text-slate-200">{% if status == 'plan' or not status %}Planned{% else %}{{ status }}{% endif %}</span>
+{% endif %}

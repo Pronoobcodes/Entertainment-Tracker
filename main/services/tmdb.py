@@ -11,18 +11,23 @@ HEADERS = {
 
 
 def tmdb_request(endpoint, params=None):
-    response = requests.get(
-        f"{TMDB_BASE_URL}{endpoint}",
-        headers=HEADERS,
-        params=params or {},
-        timeout=10,
-    )
-    response.raise_for_status()
-    return response.json()
+    try:
+        response = requests.get(
+            f"{TMDB_BASE_URL}{endpoint}",
+            headers=HEADERS,
+            params=params or {},
+            timeout=4,
+        )
+        response.raise_for_status()
+        return response.json()
+    except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+        return None
 
 
 def search_tmdb(query):
     data = tmdb_request("/search/multi", {"query": query})
+    if not data:
+        return []
 
     results = []
     for item in data.get("results", []):
@@ -79,8 +84,10 @@ def get_popular_movies(genre=None, year=None, page=1):
         params["primary_release_year"] = year
 
     data = tmdb_request("/discover/movie", params)
+    if not data:
+        return []
 
-    return [normalize_movie(item) for item in data["results"]]
+    return [normalize_movie(item) for item in data.get("results", [])]
 
 
 def get_popular_series(genre=None, year=None, page=1):
@@ -92,8 +99,10 @@ def get_popular_series(genre=None, year=None, page=1):
         params["first_air_date_year"] = year
 
     data = tmdb_request("/discover/tv", params)
+    if not data:
+        return []
 
-    return [normalize_tv(item) for item in data["results"]]
+    return [normalize_tv(item) for item in data.get("results", [])]
 
 
 def normalize_movie(item):

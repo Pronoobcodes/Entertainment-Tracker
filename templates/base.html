@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Reel — Entertainment Tracker{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <script src="https://unpkg.com/alpinejs@3.14.8/dist/cdn.min.js" defer></script>
+</head>
+<body x-data="{
+        toasts: [],
+        addToast(msg) {
+          const id = Date.now() + Math.random();
+          this.toasts.push({ id, msg });
+          setTimeout(() => { this.toasts = this.toasts.filter(t => t.id !== id) }, 3000);
+        }
+      }"
+      @toast.window="addToast($event.detail?.value ?? $event.detail)"
+      class="min-h-screen bg-[#090911] text-white font-sans antialiased selection:bg-violet-400/30"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% with url_name=request.resolver_match.url_name cat=request.resolver_match.kwargs.category %}
+  {% block sidebar %}
+  <!-- Desktop Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col items-center border-r border-white/[0.08] bg-[#0b0b14]/75 py-6 backdrop-blur-2xl md:flex">
+    <a href="{% url 'home' %}" aria-label="Reel home" class="mb-10 grid size-9 grid-cols-2 gap-[3px] rounded-xl bg-white/10 p-2 shadow-[0_0_22px_rgba(152,113,255,.15)]">
+      <span class="rounded-[2px] bg-gradient-to-br from-white to-violet-300"></span>
+      <span class="rounded-[2px] bg-gradient-to-br from-white to-violet-300"></span>
+      <span class="rounded-[2px] bg-gradient-to-br from-white to-violet-300"></span>
+      <span class="rounded-[2px] bg-gradient-to-br from-white to-violet-300"></span>
+    </a>
+
+    <nav aria-label="Main navigation" class="flex flex-1 flex-col items-center gap-3">
+      <!-- Home -->
+      <a href="{% url 'home' %}" aria-label="Home" title="Home"
+         class="group relative flex size-11 items-center justify-center rounded-full transition {% if url_name == 'home' %}border border-white/15 bg-white/[0.16] text-white shadow-[0_0_20px_rgba(255,255,255,.06)]{% else %}text-white/45 hover:bg-white/10 hover:text-white{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="pointer-events-none absolute left-[calc(100%+12px)] whitespace-nowrap rounded-md border border-white/10 bg-[#171621] px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition group-hover:opacity-100">Home</span>
+      </a>
+
+      <!-- Movies -->
+      <a href="{% url 'movies' %}" aria-label="Movies" title="Movies"
+         class="group relative flex size-11 items-center justify-center rounded-full transition {% if url_name == 'movies' or cat == 'movies' %}border border-white/15 bg-white/[0.16] text-white shadow-[0_0_20px_rgba(255,255,255,.06)]{% else %}text-white/45 hover:bg-white/10 hover:text-white{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
+        <span class="pointer-events-none absolute left-[calc(100%+12px)] whitespace-nowrap rounded-md border border-white/10 bg-[#171621] px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition group-hover:opacity-100">Movies</span>
+      </a>
+
+      <!-- Series -->
+      <a href="{% url 'series' %}" aria-label="Series" title="Series"
+         class="group relative flex size-11 items-center justify-center rounded-full transition {% if url_name == 'series' or cat == 'series' %}border border-white/15 bg-white/[0.16] text-white shadow-[0_0_20px_rgba(255,255,255,.06)]{% else %}text-white/45 hover:bg-white/10 hover:text-white{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        <span class="pointer-events-none absolute left-[calc(100%+12px)] whitespace-nowrap rounded-md border border-white/10 bg-[#171621] px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition group-hover:opacity-100">Series</span>
+      </a>
+
+      <!-- Anime -->
+      <a href="{% url 'anime' %}" aria-label="Anime" title="Anime"
+         class="group relative flex size-11 items-center justify-center rounded-full transition {% if url_name == 'anime' or cat == 'anime' %}border border-white/15 bg-white/[0.16] text-white shadow-[0_0_20px_rgba(255,255,255,.06)]{% else %}text-white/45 hover:bg-white/10 hover:text-white{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        <span class="pointer-events-none absolute left-[calc(100%+12px)] whitespace-nowrap rounded-md border border-white/10 bg-[#171621] px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition group-hover:opacity-100">Anime</span>
+      </a>
+
+      <!-- Manga -->
+      <a href="{% url 'mangas' %}" aria-label="Manga" title="Manga"
+         class="group relative flex size-11 items-center justify-center rounded-full transition {% if url_name == 'mangas' or cat == 'mangas' %}border border-white/15 bg-white/[0.16] text-white shadow-[0_0_20px_rgba(255,255,255,.06)]{% else %}text-white/45 hover:bg-white/10 hover:text-white{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+        <span class="pointer-events-none absolute left-[calc(100%+12px)] whitespace-nowrap rounded-md border border-white/10 bg-[#171621] px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition group-hover:opacity-100">Manga</span>
+      </a>
+
+      <!-- Library -->
+      <a href="{% url 'profile' %}" aria-label="Library" title="Library"
+         class="group relative flex size-11 items-center justify-center rounded-full transition {% if url_name == 'profile' %}border border-white/15 bg-white/[0.16] text-white shadow-[0_0_20px_rgba(255,255,255,.06)]{% else %}text-white/45 hover:bg-white/10 hover:text-white{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+        <span class="pointer-events-none absolute left-[calc(100%+12px)] whitespace-nowrap rounded-md border border-white/10 bg-[#171621] px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition group-hover:opacity-100">Library</span>
+      </a>
+    </nav>
+
+    <a href="{% url 'home' %}" aria-label="Your profile" title="Your profile" class="mt-5 inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.09] text-white/80 shadow-lg backdrop-blur-xl transition hover:bg-white/20 hover:text-white">
+      <span class="flex size-7 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-fuchsia-500 text-[10px] font-bold text-[#17121c]">
+        {% if user.is_authenticated %}{{ user.username|slice:":1"|upper }}{% else %}R{% endif %}
+      </span>
+    </a>
+  </aside>
+  {% endblock %}
+
+  {% block header %}
+  <!-- Floating Search Pill -->
+  <header x-data="{ searchOpen: false }" class="fixed left-0 right-0 top-0 z-20 flex h-[76px] items-center justify-between px-5 md:left-[76px] md:px-10">
+    <a href="{% url 'home' %}" class="text-lg font-bold tracking-[-.07em] md:hidden">reel<span class="text-violet-300">.</span></a>
+    <form method="get"
+          action="{% if url_name in 'movies,series,anime,mangas' %}{% url url_name %}{% else %}{% url 'home' %}{% endif %}"
+          :class="searchOpen ? 'w-full' : 'w-10'"
+          class="ml-auto flex items-center gap-3 rounded-full border border-white/[0.1] bg-[#171621]/65 px-3 py-3 shadow-xl shadow-black/10 backdrop-blur-2xl transition-all md:w-full md:max-w-[420px] md:px-4">
+      <button type="button" @click="searchOpen = !searchOpen; if (searchOpen) $nextTick(() => $refs.searchInput.focus())" aria-label="Open search" class="shrink-0 text-white/45 transition hover:text-white md:pointer-events-none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <input x-ref="searchInput"
+             type="search"
+             name="q"
+             value="{{ request.GET.q|default:'' }}"
+             aria-label="Search movies, series, anime, manga"
+             placeholder="Search movies, series, anime, manga"
+             :class="searchOpen ? 'block' : 'hidden'"
+             class="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35 md:block">
+    </form>
+  </header>
+  {% endblock %}
+
+  <!-- Main Content -->
+  <main class="min-h-screen pb-24 md:ml-[76px] md:pb-10">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="Mobile navigation" class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-white/10 bg-[#0b0b14]/90 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-2xl md:hidden">
+    <a href="{% url 'home' %}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] transition {% if url_name == 'home' %}text-white{% else %}text-white/40{% endif %}">
+      <span class="flex size-8 items-center justify-center rounded-full {% if url_name == 'home' %}bg-white/15{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </span>
+      Home
+    </a>
+    <a href="{% url 'movies' %}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] transition {% if url_name == 'movies' or cat == 'movies' %}text-white{% else %}text-white/40{% endif %}">
+      <span class="flex size-8 items-center justify-center rounded-full {% if url_name == 'movies' or cat == 'movies' %}bg-white/15{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
+      </span>
+      Movies
+    </a>
+    <a href="{% url 'series' %}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] transition {% if url_name == 'series' or cat == 'series' %}text-white{% else %}text-white/40{% endif %}">
+      <span class="flex size-8 items-center justify-center rounded-full {% if url_name == 'series' or cat == 'series' %}bg-white/15{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+      </span>
+      Series
+    </a>
+    <a href="{% url 'anime' %}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] transition {% if url_name == 'anime' or cat == 'anime' %}text-white{% else %}text-white/40{% endif %}">
+      <span class="flex size-8 items-center justify-center rounded-full {% if url_name == 'anime' or cat == 'anime' %}bg-white/15{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+      </span>
+      Anime
+    </a>
+    <a href="{% url 'mangas' %}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] transition {% if url_name == 'mangas' or cat == 'mangas' %}text-white{% else %}text-white/40{% endif %}">
+      <span class="flex size-8 items-center justify-center rounded-full {% if url_name == 'mangas' or cat == 'mangas' %}bg-white/15{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+      </span>
+      Manga
+    </a>
+    <a href="{% url 'profile' %}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] transition {% if url_name == 'profile' %}text-white{% else %}text-white/40{% endif %}">
+      <span class="flex size-8 items-center justify-center rounded-full {% if url_name == 'profile' %}bg-white/15{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+      </span>
+      Library
+    </a>
+  </nav>
+  {% endwith %}
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" class="pointer-events-none fixed bottom-20 right-4 z-50 flex flex-col gap-2 md:bottom-6 md:right-6">
+    <template x-for="t in toasts" :key="t.id">
+      <div x-transition
+           class="pointer-events-auto flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#171621]/90 px-4 py-3 text-xs font-medium text-white shadow-2xl backdrop-blur-xl">
+        <span class="size-2 rounded-full bg-violet-300"></span>
+        <span x-text="t.msg"></span>
+      </div>
+    </template>
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

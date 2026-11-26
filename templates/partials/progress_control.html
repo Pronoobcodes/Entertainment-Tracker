@@ -1,0 +1,60 @@
+{% with max_total=total|default:user_media.media.total_episodes %}
+<form method="post"
+      action="{% url 'update_progress' user_media.media_id %}?next={{ request.path|urlencode }}"
+      hx-post="{% url 'update_progress' user_media.media_id %}"
+      hx-target="this"
+      hx-swap="outerHTML"
+      hx-indicator="this"
+      class="rounded-2xl border border-white/10 bg-black/25 p-4 backdrop-blur-xl">
+  {% csrf_token %}
+  <div class="mb-3 flex items-center justify-between">
+    <p class="text-[10px] font-semibold uppercase tracking-[.16em] text-white/45">Your progress</p>
+    <p class="text-[10px] text-white/45">
+      {{ user_media.progress }}{% if max_total %} / {{ max_total }}{% endif %}
+    </p>
+  </div>
+
+  {% if max_total %}
+  <div class="mb-4 h-1 overflow-hidden rounded-full bg-white/10">
+    <div class="h-full rounded-full bg-violet-300 transition-all"
+         style="width: {% widthratio user_media.progress max_total 100 %}%"></div>
+  </div>
+  {% endif %}
+
+  <div class="flex flex-wrap items-center gap-2 text-xs text-white/70">
+    <button type="submit"
+            name="progress"
+            value="{% if user_media.progress > 0 %}{{ user_media.progress|add:'-1' }}{% else %}0{% endif %}"
+            aria-label="Decrease progress"
+            class="flex size-8 items-center justify-center rounded-full border border-white/10 text-white/75 transition hover:bg-white/10">
+      −
+    </button>
+
+    <input type="number"
+           name="progress"
+           value="{{ user_media.progress }}"
+           min="0"
+           {% if max_total %}max="{{ max_total }}"{% endif %}
+           hx-post="{% url 'update_progress' user_media.media_id %}"
+           hx-trigger="change delay:500ms"
+           hx-target="closest form"
+           hx-swap="outerHTML"
+           hx-include="this"
+           class="w-16 rounded-lg border border-white/10 bg-white/[.06] px-2 py-1.5 text-center text-xs text-white outline-none focus:border-violet-200/50">
+
+    <button type="submit"
+            name="progress"
+            value="{% if max_total and user_media.progress >= max_total %}{{ max_total }}{% else %}{{ user_media.progress|add:'1' }}{% endif %}"
+            aria-label="Increase progress"
+            class="flex size-8 items-center justify-center rounded-full border border-white/10 text-white/75 transition hover:bg-white/10">
+      +
+    </button>
+
+    {% if max_total %}
+      <span class="text-[11px] text-white/40">/ {{ max_total }}</span>
+    {% endif %}
+
+    <span class="htmx-indicator ml-auto inline-block size-3.5 animate-spin rounded-full border-2 border-white/25 border-t-white"></span>
+  </div>
+</form>
+{% endwith %}

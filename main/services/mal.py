@@ -5,18 +5,23 @@ MAL_BASE_URL = "https://api.myanimelist.net/v2"
 
 
 def mal_request(endpoint, params=None):
-    response = requests.get(
-        f"{MAL_BASE_URL}{endpoint}",
-        headers={"X-MAL-CLIENT-ID": settings.MAL_CLIENT_ID},
-        params=params or {},
-        timeout=10,
-    )
-    response.raise_for_status()
-    return response.json()
+    try:
+        response = requests.get(
+            f"{MAL_BASE_URL}{endpoint}",
+            headers={"X-MAL-CLIENT-ID": settings.MAL_CLIENT_ID},
+            params=params or {},
+            timeout=4,
+        )
+        response.raise_for_status()
+        return response.json()
+    except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+        return None
 
 
 def search_anime(query):
     data = mal_request("/anime", {"q": query, "limit": 10})
+    if not data:
+        return []
 
     results = []
     for item in data.get("data", []):
@@ -65,8 +70,10 @@ def get_popular_anime(genre=None, year=None, page=1, limit=20):
         "limit": limit,
         "offset": offset,
     })
+    if not data:
+        return []
 
-    return [normalize_anime(item["node"]) for item in data["data"]]
+    return [normalize_anime(item["node"]) for item in data.get("data", [])]
 
 
 def normalize_anime(item):

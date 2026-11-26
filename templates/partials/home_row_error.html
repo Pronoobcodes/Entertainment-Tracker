@@ -1,0 +1,10 @@
+<section class="rounded-2xl border border-white/[0.08] bg-white/[0.025] px-6 py-8 text-center">
+  <p class="text-sm font-medium text-white/70">Couldn't load {{ title|lower }} right now.</p>
+  <button type="button"
+          hx-get="{% url 'home_row' row_key %}"
+          hx-target="closest section"
+          hx-swap="outerHTML"
+          class="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-white transition hover:bg-white/20">
+    Retry
+  </button>
+</section>

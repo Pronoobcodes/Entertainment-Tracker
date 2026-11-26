@@ -1,93 +1,205 @@
-{% extends "main/body.html" %}
+{% extends "base.html" %}
+{% block title %}{% if page == 'login' %}Log in{% else %}Create account{% endif %} — Reel{% endblock %}
+
+{% block sidebar %}{% endblock %}
+{% block header %}{% endblock %}
+
 {% block content %}
+<style>
+  @keyframes driftUp {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-22px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes driftDown {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(22px); }
+    100% { transform: translateY(0); }
+  }
+  .animate-drift-up { animation: driftUp 16s ease-in-out infinite; }
+  .animate-drift-down { animation: driftDown 18s ease-in-out infinite; }
+</style>
 
-<div class="auth-container">
-    <div class="auth-box">
-        <div class="text-center mb-4">
-            <i class="fas fa-film text-primary" style="font-size: 2.5rem;"></i>
-            <h2 class="mt-3">
-                {% if page == 'login' %}Login{% else %}Sign Up{% endif %}
-            </h2>
-            <p class="text-secondary">
-                {% if page == 'login' %}
-                    Sign in to track your entertainment
-                {% else %}
-                    Create account to start tracking
-                {% endif %}
-            </p>
-        </div>
+<div class="relative flex min-h-screen w-full overflow-hidden bg-ink text-white">
+  <!-- Left 55%: Cinematic Panel -->
+  <div class="relative hidden w-[55%] flex-col justify-between overflow-hidden border-r border-white/[0.06] bg-gradient-to-br from-violet-glow/40 via-indigo-deep to-ink p-12 lg:flex">
+    <div class="film-grain pointer-events-none absolute inset-0 opacity-[0.08]"></div>
+    <div class="pointer-events-none absolute -left-24 -top-24 h-[480px] w-[480px] rounded-full bg-violet-glow/30 blur-[130px]"></div>
+    <div class="pointer-events-none absolute -bottom-24 right-0 h-[420px] w-[420px] rounded-full bg-indigo-500/20 blur-[120px]"></div>
 
-        <form method="POST">
-            {% csrf_token %}
-
-            {% if page == 'login' %}
-                <div class="mb-3">
-                    <label class="form-label">Email Address</label>
-                    <input class="form-control" type="email" name="email" placeholder="your@email.com" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input class="form-control" type="password" name="password" placeholder="••••••••" required>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 mb-3">
-                    <i class="fas fa-sign-in-alt me-2"></i>Login
-                </button>
-
-            {% else %}
-                {% for field in form %}
-                    <div class="mb-3">
-                        <label class="form-label">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                            <small class="d-block text-danger mt-1">
-                                {{ field.errors|striptags }}
-                            </small>
-                        {% endif %}
-                        {% if field.help_text %}
-                            <small class="form-text text-muted d-block mt-1">
-                                {{ field.help_text|safe }}
-                            </small>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-
-                <button type="submit" class="btn btn-primary w-100 mb-3">
-                    <i class="fas fa-user-plus me-2"></i>Create Account
-                </button>
-            {% endif %}
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} mt-3">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-        </form>
-
-        <hr class="my-4">
-
-        <div class="text-center">
-            {% if page == 'login' %}
-                <p class="mb-0 text-secondary">
-                    Don't have an account?
-                    <a href="{% url 'register' %}" class="link-primary fw-bold text-decoration-none">
-                        Sign up here
-                    </a>
-                </p>
-            {% else %}
-                <p class="mb-0 text-secondary">
-                    Already have an account?
-                    <a href="{% url 'login' %}" class="link-primary fw-bold text-decoration-none">
-                        Login here
-                    </a>
-                </p>
-            {% endif %}
-        </div>
+    <!-- Drifting Tilted Poster Collage -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center gap-6 opacity-45">
+      <div class="animate-drift-up flex -rotate-6 flex-col gap-5">
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/25 via-indigo-deep to-ink shadow-2xl"></div>
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-fuchsia-500/20 via-indigo-deep to-ink shadow-2xl"></div>
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-500/25 via-indigo-deep to-ink shadow-2xl"></div>
+      </div>
+      <div class="animate-drift-down mt-16 flex -rotate-6 flex-col gap-5">
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-amber-400/20 via-indigo-deep to-ink shadow-2xl"></div>
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-violet-400/30 via-indigo-deep to-ink shadow-2xl"></div>
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-cyan-400/20 via-indigo-deep to-ink shadow-2xl"></div>
+      </div>
+      <div class="animate-drift-up -mt-12 flex -rotate-6 flex-col gap-5">
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-rose-400/20 via-indigo-deep to-ink shadow-2xl"></div>
+        <div class="h-56 w-36 rounded-2xl border border-white/10 bg-gradient-to-br from-violet-glow/35 via-indigo-deep to-ink shadow-2xl"></div>
+      </div>
     </div>
+
+    <div class="relative z-10">
+      <a href="{% url 'home' %}" class="text-xl font-bold tracking-[-.07em] text-white">reel<span class="text-violet-300">.</span></a>
+    </div>
+
+    <div class="relative z-10 max-w-lg">
+      <h2 class="text-4xl font-black leading-[1.05] tracking-[-.04em] text-white xl:text-5xl">
+        Track everything you watch and read.
+      </h2>
+      <p class="mt-4 text-base text-white/60">
+        Movies, series, anime and manga in one library.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-md">Library</span>
+        <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-md">Progress</span>
+        <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-md">Discover</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right 45%: Auth Glass Card -->
+  <div class="relative flex w-full items-center justify-center px-5 py-10 lg:w-[45%]">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(109,74,168,0.18),transparent_55%)]"></div>
+
+    <div x-data="{
+           submitting: false,
+           showPass: false,
+           pw: '',
+           get hasLen() { return this.pw.length >= 8 },
+           get notNumeric() { return this.pw.length > 0 && !/^\d+$/.test(this.pw) },
+           get notCommon() { return this.pw.length > 0 && !['password','12345678','qwerty123','admin123','letmein1'].includes(this.pw.toLowerCase()) }
+         }"
+         class="relative z-10 w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl">
+
+      <div class="mb-6">
+        <a href="{% url 'home' %}" class="text-sm font-bold tracking-[-.06em] text-white/80 lg:hidden">reel<span class="text-violet-300">.</span></a>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white lg:mt-0">
+          {% if page == 'login' %}Welcome back{% else %}Create your account{% endif %}
+        </h1>
+        <p class="mt-1 text-sm text-white/50">
+          {% if page == 'login' %}Log in to your library{% else %}Start tracking in under a minute{% endif %}
+        </p>
+      </div>
+
+      <!-- Global Error Banner -->
+      {% if messages or form.non_field_errors %}
+        <div role="alert" class="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+          {% for err in form.non_field_errors %}
+            <p>{{ err }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="POST" @submit="submitting = true" class="space-y-5">
+        {% csrf_token %}
+        {% if request.GET.next %}
+          <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
+
+        {% if page == 'login' %}
+          <div>
+            <label for="id_email" class="mb-1.5 block text-xs font-medium text-white/70">Email</label>
+            <input id="id_email"
+                   type="email"
+                   name="email"
+                   autocomplete="email"
+                   autofocus
+                   placeholder="you@example.com"
+                   required
+                   class="h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder-white/40 outline-none transition focus:border-violet-glow focus:ring-2 focus:ring-violet-glow/40">
+          </div>
+
+          <div>
+            <label for="id_password" class="mb-1.5 block text-xs font-medium text-white/70">Password</label>
+            <div class="relative">
+              <input id="id_password"
+                     :type="showPass ? 'text' : 'password'"
+                     name="password"
+                     autocomplete="current-password"
+                     placeholder="••••••••"
+                     required
+                     class="h-12 w-full rounded-xl border border-white/10 bg-white/5 pl-4 pr-11 text-sm text-white placeholder-white/40 outline-none transition focus:border-violet-glow focus:ring-2 focus:ring-violet-glow/40">
+              <button type="button"
+                      @click="showPass = !showPass"
+                      :aria-label="showPass ? 'Hide password' : 'Show password'"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 transition hover:text-white">
+                <svg x-show="!showPass" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg x-show="showPass" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+                  :disabled="submitting"
+                  class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-glow to-indigo-600 text-sm font-semibold text-white shadow-lg shadow-violet-glow/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:opacity-60">
+            <span x-show="!submitting">Log in</span>
+            <span x-show="submitting" x-cloak>Logging in...</span>
+          </button>
+
+        {% else %}
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {% for field in form %}
+              <div class="{% if field.name == 'email' or field.name == 'password1' or field.name == 'password2' %}sm:col-span-2{% endif %}">
+                <label for="{{ field.id_for_label }}" class="mb-1.5 block text-xs font-medium text-white/70">{{ field.label }}</label>
+                <input id="{{ field.id_for_label }}"
+                       type="{% if 'password' in field.name %}password{% elif field.name == 'email' %}email{% else %}text{% endif %}"
+                       name="{{ field.html_name }}"
+                       value="{{ field.value|default:'' }}"
+                       {% if forloop.first %}autofocus{% endif %}
+                       autocomplete="{% if field.name == 'email' %}email{% elif 'password' in field.name %}new-password{% elif field.name == 'username' %}username{% else %}name{% endif %}"
+                       {% if field.name == 'password1' %}x-model="pw"{% endif %}
+                       aria-invalid="{% if field.errors %}true{% else %}false{% endif %}"
+                       {% if field.field.required %}required{% endif %}
+                       class="h-12 w-full rounded-xl border {% if field.errors %}border-red-400{% else %}border-white/10{% endif %} bg-white/5 px-4 text-sm text-white placeholder-white/40 outline-none transition focus:border-violet-glow focus:ring-2 focus:ring-violet-glow/40">
+                {% if field.errors %}
+                  <p class="mt-1 text-sm text-red-400">{{ field.errors|striptags }}</p>
+                {% endif %}
+                {% if field.name == 'password1' %}
+                  <ul class="mt-2.5 space-y-1 text-[11px] text-white/45">
+                    <li class="flex items-center gap-1.5" :class="hasLen ? 'text-emerald-300' : ''">
+                      <span x-text="hasLen ? '✓' : '•'"></span> 8+ characters
+                    </li>
+                    <li class="flex items-center gap-1.5" :class="notNumeric ? 'text-emerald-300' : ''">
+                      <span x-text="notNumeric ? '✓' : '•'"></span> Not entirely numeric
+                    </li>
+                    <li class="flex items-center gap-1.5" :class="notCommon ? 'text-emerald-300' : ''">
+                      <span x-text="notCommon ? '✓' : '•'"></span> Not a common password
+                    </li>
+                  </ul>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <button type="submit"
+                  :disabled="submitting"
+                  class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-glow to-indigo-600 text-sm font-semibold text-white shadow-lg shadow-violet-glow/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:opacity-60">
+            <span x-show="!submitting">Create account</span>
+            <span x-show="submitting" x-cloak>Creating account...</span>
+          </button>
+        {% endif %}
+      </form>
+
+      <div class="mt-6 border-t border-white/10 pt-5 text-center text-xs text-white/50">
+        {% if page == 'login' %}
+          New here?
+          <a href="{% url 'register' %}" class="font-semibold text-violet-300 transition hover:text-violet-200">Create an account</a>
+        {% else %}
+          Already have an account?
+          <a href="{% url 'login' %}" class="font-semibold text-violet-300 transition hover:text-violet-200">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
-
 {% endblock %}
-

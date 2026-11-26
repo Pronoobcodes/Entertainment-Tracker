@@ -1,0 +1,19 @@
+{% if in_library and user_media %}
+  {% include "partials/status_menu.html" with user_media=user_media %}
+{% else %}
+  <form method="post"
+        action="{% if item.source == 'tmdb' %}{% url 'tmdb_add' item.media_type item.external_id %}{% else %}{% url 'add_to_library' item.source item.external_id %}{% endif %}"
+        hx-post="{% if item.source == 'tmdb' %}{% url 'tmdb_add' item.media_type item.external_id %}{% else %}{% url 'add_to_library' item.source item.external_id %}{% endif %}"
+        hx-target="this"
+        hx-swap="outerHTML"
+        hx-indicator="this"
+        class="inline-block">
+    {% csrf_token %}
+    <button type="submit"
+            class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#111018] transition hover:bg-white/85">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      <span>Add to library</span>
+      <span class="htmx-indicator inline-block size-3.5 animate-spin rounded-full border-2 border-black/25 border-t-black"></span>
+    </button>
+  </form>
+{% endif %}

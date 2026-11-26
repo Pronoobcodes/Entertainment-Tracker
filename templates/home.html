@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }} — Reel{% else %}Reel — Home{% endif %}{% endblock %}
+
+{% block content %}
+  {% if query %}
+  <!-- Search Results View -->
+  <div class="px-6 pt-28 pb-12 md:px-10 lg:px-[4vw]">
+    {% include "components/section_header.html" with title="Search results" %}
+    <p class="-mt-2 mb-6 text-sm text-white/50">Showing results for <span class="font-medium text-white">“{{ query }}”</span></p>
+
+    <div id="search-results-grid" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      {% for item in results %}
+        {% include "components/poster_card.html" with item=item in_library=item.in_library library_status=item.library_status %}
+      {% empty %}
+        <div class="col-span-full rounded-2xl border border-white/[0.08] bg-white/[0.025] px-6 py-12 text-center">
+          <p class="text-sm font-medium text-white/70">No titles found for “{{ query }}”.</p>
+          <p class="mt-1 text-xs text-white/40">Try another keyword or browse by category from the sidebar.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <!-- Hero Carousel -->
+  {% if heroes %}
+  <section x-data="{
+             active: 0,
+             total: {{ heroes|length }},
+             timer: null,
+             start() { this.timer = setInterval(() => { this.active = (this.active + 1) % this.total }, 7000) },
+             select(i) { this.active = i; clearInterval(this.timer); this.start() }
+           }"
+           x-init="start()"
+           class="relative h-[100svh] min-h-[680px] overflow-hidden bg-[#0b0b1a]">
+    {% for hero in heroes %}
+    <div x-show="active === {{ forloop.counter0 }}"
+         x-transition:enter="transition-opacity duration-700"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity duration-700"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="absolute inset-0">
+      <img src="{{ hero.poster_url }}" alt="" aria-hidden="true" class="absolute inset-0 size-full object-cover object-center">
+      <div class="absolute inset-0 bg-[linear-gradient(90deg,#0b0b1a_0%,rgba(16,13,39,.97)_24%,rgba(26,20,64,.82)_48%,rgba(21,17,42,.15)_100%)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(0deg,#090911_0%,rgba(9,9,17,.12)_29%,rgba(9,9,17,.22)_100%)]"></div>
+      <div class="absolute -left-36 top-[38%] size-[500px] rounded-full bg-[#6d4aa8]/25 blur-[140px]"></div>
+      <div class="film-grain pointer-events-none absolute inset-0 opacity-[.13]"></div>
+
+      <div class="absolute inset-x-0 top-1/2 z-10 -translate-y-[42%] px-6 md:left-[9%] md:right-auto md:max-w-[650px] md:px-0">
+        <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[.16em] text-white/70">
+          <span>{{ hero.year }}</span>
+          {% if hero.genres %}
+          <span class="size-1 rounded-full bg-white/45"></span>
+          <span>{{ hero.genres }}</span>
+          {% endif %}
+        </div>
+        <h1 class="max-w-[850px] text-[clamp(3.5rem,9vw,7.5rem)] font-black leading-[.85] tracking-[-.075em] text-white">{{ hero.title }}</h1>
+        {% if hero.subtitle %}
+        <p class="mt-4 text-sm font-medium text-white/75 md:text-base">{{ hero.subtitle }}</p>
+        {% endif %}
+        {% if hero.overview %}
+        <p class="mt-5 max-w-[470px] text-sm leading-6 text-white/70 md:text-[15px]">{{ hero.overview|truncatewords:32 }}</p>
+        {% endif %}
+        <div class="mt-7 flex flex-wrap gap-3">
+          {% include "partials/library_button.html" with item=hero in_library=hero.in_library user_media=hero.user_media %}
+          <a href="{% if hero.source == 'tmdb' %}{% url 'tmdb_detail' hero.media_type hero.external_id %}{% else %}{% url 'detail' hero.source hero.external_id %}{% endif %}"
+             class="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/10">
+            Details
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Hero Thumbnail Switcher -->
+    <div class="absolute bottom-[116px] left-6 z-10 w-[calc(100%-3rem)] md:bottom-10 md:left-[9%] md:w-auto">
+      <div class="mb-3 flex items-end gap-2.5">
+        {% for hero in heroes %}
+        <button type="button"
+                @click="select({{ forloop.counter0 }})"
+                aria-label="Show {{ hero.title }}"
+                :aria-current="active === {{ forloop.counter0 }}"
+                :class="active === {{ forloop.counter0 }} ? 'scale-105 border-white shadow-[0_0_18px_rgba(255,255,255,.28)]' : 'border-white/15 opacity-60 hover:scale-105 hover:opacity-100'"
+                class="relative h-[76px] w-[54px] overflow-hidden rounded-lg border-2 transition-all duration-300 md:h-[90px] md:w-16">
+          <img src="{{ hero.poster_url }}" alt="" class="size-full object-cover">
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Discovery Rows (HTMX lazy-loaded) -->
+  <div class="relative z-10 {% if heroes %}-mt-1{% else %}pt-28{% endif %} space-y-10 overflow-hidden px-6 pb-3 md:space-y-12 md:px-10 lg:px-[4vw]">
+    <div hx-get="{% url 'home_row' 'trending_movies' %}" hx-trigger="load" hx-swap="outerHTML">
+      <div class="mb-4 h-6 w-44 animate-pulse rounded bg-white/[0.07]"></div>
+      <div class="flex gap-3 overflow-hidden">
+        {% for _ in "123456" %}
+        <div class="w-[142px] shrink-0 sm:w-[158px] lg:w-[174px]">
+          <div class="aspect-[2/3] animate-pulse rounded-2xl bg-white/[0.07]"></div>
+          <div class="mt-3 h-3 w-3/4 animate-pulse rounded bg-white/[0.07]"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div hx-get="{% url 'home_row' 'popular_series' %}" hx-trigger="load" hx-swap="outerHTML">
+      <div class="mb-4 h-6 w-44 animate-pulse rounded bg-white/[0.07]"></div>
+      <div class="flex gap-3 overflow-hidden">
+        {% for _ in "123456" %}
+        <div class="w-[142px] shrink-0 sm:w-[158px] lg:w-[174px]">
+          <div class="aspect-[2/3] animate-pulse rounded-2xl bg-white/[0.07]"></div>
+          <div class="mt-3 h-3 w-3/4 animate-pulse rounded bg-white/[0.07]"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div hx-get="{% url 'home_row' 'top_anime' %}" hx-trigger="load" hx-swap="outerHTML">
+      <div class="mb-4 h-6 w-44 animate-pulse rounded bg-white/[0.07]"></div>
+      <div class="flex gap-3 overflow-hidden">
+        {% for _ in "123456" %}
+        <div class="w-[142px] shrink-0 sm:w-[158px] lg:w-[174px]">
+          <div class="aspect-[2/3] animate-pulse rounded-2xl bg-white/[0.07]"></div>
+          <div class="mt-3 h-3 w-3/4 animate-pulse rounded bg-white/[0.07]"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div hx-get="{% url 'home_row' 'trending_manga' %}" hx-trigger="load" hx-swap="outerHTML">
+      <div class="mb-4 h-6 w-44 animate-pulse rounded bg-white/[0.07]"></div>
+      <div class="flex gap-3 overflow-hidden">
+        {% for _ in "123456" %}
+        <div class="w-[142px] shrink-0 sm:w-[158px] lg:w-[174px]">
+          <div class="aspect-[2/3] animate-pulse rounded-2xl bg-white/[0.07]"></div>
+          <div class="mt-3 h-3 w-3/4 animate-pulse rounded bg-white/[0.07]"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Continue Where You Left Off -->
+    <section id="continue-watching">
+      {% include "components/section_header.html" with title="Continue where you left off" %}
+      <div class="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+        {% for entry in continue_watching %}
+        <a href="{% if entry.media.source == 'tmdb' %}{% url 'tmdb_detail' entry.media.media_type entry.media.external_id %}{% else %}{% url 'detail' entry.media.source entry.media.external_id %}{% endif %}"
+           class="group relative aspect-video w-[280px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/5 sm:w-[340px] lg:w-[calc(25%-12px)]">
+          {% if entry.media.poster %}
+          <img src="{{ entry.media.poster }}" alt="{{ entry.media.title }}" loading="lazy" class="size-full object-cover opacity-55 transition duration-500 group-hover:scale-105 group-hover:opacity-70">
+          {% endif %}
+          <div class="absolute inset-0 bg-gradient-to-t from-[#090911] via-[#090911]/30 to-transparent"></div>
+          <div class="absolute inset-x-4 bottom-4">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <h3 class="truncate text-sm font-semibold text-white">{{ entry.media.title }}</h3>
+              {% include "components/status_badge.html" with status=entry.status %}
+            </div>
+            <p class="mb-2 text-[11px] text-white/60">
+              Progress: {{ entry.progress }}{% if entry.media.total_episodes %} / {{ entry.media.total_episodes }}{% endif %}
+            </p>
+            {% if entry.media.total_episodes %}
+            <div class="h-1 overflow-hidden rounded-full bg-white/20">
+              <div class="h-full rounded-full bg-violet-300" style="width: {% widthratio entry.progress entry.media.total_episodes 100 %}%"></div>
+            </div>
+            {% endif %}
+          </div>
+        </a>
+        {% empty %}
+        <div class="w-full rounded-2xl border border-white/[0.08] bg-white/[0.025] px-6 py-8 text-center">
+          <p class="text-sm text-white/60">Nothing in progress yet. Add a title and mark it as watching to track your progress here.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <footer class="flex items-center justify-between border-t border-white/[0.07] py-6 text-[11px] text-white/35">
+      <span class="font-semibold tracking-[-.04em] text-white/70">reel<span class="text-violet-300">.</span></span>
+      <span>Keep every story close.</span>
+      <span>© {% now "Y" %} Reel</span>
+    </footer>
+  </div>
+  {% endif %}
+{% endblock %}

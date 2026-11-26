@@ -1,0 +1,28 @@
+<section x-data class="group/row relative">
+  {% if url_name %}
+    {% url url_name as row_href %}
+    {% include "components/section_header.html" with title=title href=row_href %}
+  {% else %}
+    {% include "components/section_header.html" with title=title href=href %}
+  {% endif %}
+
+  <div x-ref="row" aria-label="{{ title }}" class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pr-6 sm:gap-4">
+    {% for item in items %}
+      {% include "components/poster_card.html" with item=item in_library=item.in_library library_status=item.library_status %}
+    {% endfor %}
+  </div>
+
+  <button type="button"
+          aria-label="Scroll {{ title }} left"
+          @click="$refs.row.scrollBy({ left: -460, behavior: 'smooth' })"
+          class="absolute -left-4 top-1/2 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#171621]/85 text-white opacity-0 shadow-xl backdrop-blur-xl transition hover:bg-white/20 group-hover/row:opacity-100 md:inline-flex">
+    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+
+  <button type="button"
+          aria-label="Scroll {{ title }} right"
+          @click="$refs.row.scrollBy({ left: 460, behavior: 'smooth' })"
+          class="absolute -right-4 top-1/2 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#171621]/85 text-white opacity-0 shadow-xl backdrop-blur-xl transition hover:bg-white/20 group-hover/row:opacity-100 md:inline-flex">
+    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+</section>

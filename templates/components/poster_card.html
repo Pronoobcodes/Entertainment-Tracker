@@ -1,0 +1,56 @@
+<article class="group relative {% if compact %}flex w-full items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3{% else %}w-[142px] shrink-0 snap-start sm:w-[158px] lg:w-[174px]{% endif %}">
+  <a href="{% if item.source == 'tmdb' %}{% url 'tmdb_detail' item.media_type item.external_id %}{% else %}{% url 'detail' item.source item.external_id %}{% endif %}"
+     aria-label="{{ item.title }}, {{ item.year }}"
+     class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-4 focus-visible:ring-offset-[#090911] {% if compact %}flex min-w-0 flex-1 items-center gap-4{% endif %}">
+    <div class="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-white/5 transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.025] group-hover:border-violet-300/45 group-hover:shadow-[0_12px_36px_-14px_rgba(154,111,255,.65)] {% if compact %}w-16 shrink-0{% endif %}">
+      {% if item.poster_url %}
+      <img src="{{ item.poster_url }}"
+           alt="{{ item.title }} poster"
+           loading="lazy"
+           onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+           class="size-full object-cover transition duration-500 group-hover:scale-[1.04]">
+      {% endif %}
+      <div class="{% if item.poster_url %}hidden {% endif %}flex size-full items-center justify-center bg-gradient-to-br from-[#1f1d2e] via-[#151421] to-[#0b0b12]">
+        <span class="text-3xl font-bold text-white/30">{{ item.title|slice:":1"|upper }}</span>
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20"></div>
+      <span class="absolute left-2.5 top-2.5 rounded-full border border-white/10 bg-black/45 px-2 py-1 text-[9px] font-semibold tracking-wide text-white/80 backdrop-blur-md">{{ item.source|upper }}</span>
+      {% if item.rating %}
+      <span class="absolute bottom-2.5 left-2.5 flex items-center gap-1 text-xs font-semibold text-white">
+        <span class="text-amber-300">★</span>{{ item.rating }}
+      </span>
+      {% endif %}
+      {% if in_library and not compact %}
+      <span class="absolute right-2 top-2">
+        {% include "components/status_badge.html" with status=library_status %}
+      </span>
+      {% endif %}
+    </div>
+    <div class="{% if compact %}min-w-0 flex-1{% endif %}">
+      <h3 class="truncate text-[13px] font-semibold text-white/90 {% if not compact %}mt-3{% endif %}">{{ item.title }}</h3>
+      <p class="mt-0.5 text-xs text-white/40">{{ item.year }}</p>
+      {% if compact and in_library %}
+      <div class="mt-2">
+        {% include "components/status_badge.html" with status=library_status %}
+      </div>
+      {% endif %}
+    </div>
+  </a>
+
+  {% if in_library %}
+  <span aria-label="{{ item.title }} is in your library" class="absolute bottom-2 right-2 inline-flex size-7 items-center justify-center rounded-full border border-emerald-300/20 bg-emerald-400/20 text-emerald-200">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  </span>
+  {% else %}
+  <form method="post"
+        action="{% if item.source == 'tmdb' %}{% url 'tmdb_add' item.media_type item.external_id %}{% else %}{% url 'add_to_library' item.source item.external_id %}{% endif %}"
+        hx-post="{% if item.source == 'tmdb' %}{% url 'tmdb_add' item.media_type item.external_id %}{% else %}{% url 'add_to_library' item.source item.external_id %}{% endif %}"
+        hx-swap="outerHTML"
+        class="absolute right-2 {% if compact %}top-1/2 -translate-y-1/2{% else %}top-[calc(100%-68px)]{% endif %} z-10">
+    {% csrf_token %}
+    <button type="submit" aria-label="Add {{ item.title }} to library" class="inline-flex size-8 translate-y-2 items-center justify-center rounded-full bg-white text-black opacity-0 shadow-lg transition group-hover:translate-y-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 focus-visible:opacity-100">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+    </button>
+  </form>
+  {% endif %}
+</article>
